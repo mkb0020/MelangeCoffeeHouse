@@ -1,0 +1,147 @@
+THINGS I LEARNED:
+
+🔑 Essential Database Terms
+
+**Query**
+- Any request you make to the database (asking it to do something)
+- Most common: `SELECT` (read data), `INSERT` (add data), `UPDATE` (change data), `DELETE` (remove data)
+- Like asking questions: "Show me all customers" or "Add this new order"
+
+**Schema**
+- The organizational structure/blueprint of database
+- In PostgreSQL, it's like a folder that holds tables
+- `public` is the default schema
+- tables live inside schemas: `public.morning_regulars`
+
+**Table**
+- Like a spreadsheet! Rows and columns
+- Each table stores one type of thing (customers, orders, products)
+- Columns = fields (customer_name, email, price)
+- Rows = individual records (one customer, one order)
+
+**Primary Key**
+- A unique identifier for each row 
+- In the tables: `customer_id` and `order_id`
+- `SERIAL` means PostgreSQL auto-generates the next number (1, 2, 3...)
+
+**Foreign Key**
+- A column that links to another table's primary key
+- In `orders` table: `customer_id` references `morning_regulars.customer_id`
+- This creates relationships between tables
+
+**Truncate**
+- Deletes ALL data from a table but keeps the table structure
+- `TRUNCATE TABLE orders;` - wipes all orders but table still exists
+- Faster than `DELETE` for removing everything
+
+
+
+🐍 Python-Specific Terms
+
+**conn** (connection)
+- The "phone line" to the database
+- Created with `psycopg2.connect()`
+- Keeps the connection open so you can send multiple queries
+- Always close it when done! (`conn.close()`)
+
+**cursor**
+- The "worker" that executes queries
+- Like a mouse pointer that moves through the database
+- Created with `conn.cursor()`
+- You tell the cursor what to do: `cursor.execute("SELECT * FROM ...")`
+
+**commit**
+- SAVES changes permanently
+- Without it, changes are temporary and get rolled back
+- `conn.commit()` = "Yes, I'm sure, save this!"
+- Only needed for INSERT, UPDATE, DELETE (not SELECT)
+
+**fetchall() / fetchone()**
+- Gets results after a SELECT query
+- `fetchall()` = all rows as a list
+- `fetchone()` = just the first/next row
+
+
+📝 SQL Syntax Rules (High Level)
+
+**Basic Structure:**
+```sql
+SELECT columns
+FROM table
+WHERE condition
+ORDER BY column;
+```
+
+**Key Rules:**
+
+1. **SQL keywords are NOT case-sensitive**
+   - `SELECT` = `select` = `SeLeCt` (convention is UPPERCASE)
+   
+2. **Table/column names ARE case-sensitive in PostgreSQL**
+   - `morning_regulars` ≠ `Morning_Regulars`
+
+3. **Strings use single quotes** `'like this'`
+   - NOT double quotes: ~~"like this"~~
+
+4. **Semicolons end statements** (in SQL tools)
+   - In Python with psycopg2, you often skip them
+
+5. **Comments:**
+   - SQL: `-- This is a comment`
+   - Python: `# This is a comment`
+
+## 🎯 Common SQL Patterns:
+
+**Read Data:**
+```sql
+SELECT * FROM morning_regulars;  -- Get everything
+SELECT customer_name FROM morning_regulars WHERE loyalty_points > 100;  -- Filtered
+```
+
+**Add Data:**
+```sql
+INSERT INTO morning_regulars (customer_name, customer_email, loyalty_points)
+VALUES ('Leto Atreides', 'leto@email.com', 150);
+```
+
+**Change Data:**
+```sql
+UPDATE morning_regulars 
+SET loyalty_points = 200 
+WHERE customer_name = 'Paul Atreides';
+```
+
+**Delete Data:**
+```sql
+DELETE FROM orders WHERE order_date < '2024-01-01';
+```
+
+**Join Tables** (combine related data):
+```sql
+SELECT c.customer_name, o.drink_selection, o.drink_price
+FROM morning_regulars c
+JOIN orders o ON c.customer_id = o.customer_id;
+```
+
+🔥 Important Concepts:
+
+**ACID Properties** (what makes databases reliable):
+- **Atomicity: All-or-nothing (transaction succeeds completely or fails completely)
+- **Consistency: Data stays valid
+- **Isolation: Transactions don't interfere with each other
+- **Durability: Saved data stays saved (even if power goes out)
+
+**Indexes:**
+- Like a book index - makes searching faster
+- Primary keys are automatically indexed
+- You can add indexes to other columns for speed
+
+**Transactions:**
+- A group of operations that happen together
+- If one fails, they all roll back
+- Your `conn.commit()` completes the transaction
+
+
+
+
+Databases are like Excel on steroids - they handle millions of rows efficiently, enforce data rules, and let multiple people access data simultaneously without corruption. That's why every serious application uses them! 🚀
